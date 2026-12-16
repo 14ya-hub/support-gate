@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>受信箱へ移動しています</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; background: #f5f3ef; color: #26221d; }
+  .box { background: #fff; border-radius: 16px; padding: 32px 28px; width: min(380px, 88vw); text-align: center;
+         box-shadow: 0 4px 24px rgba(0,0,0,.06); line-height: 1.8; }
+  .spin { width: 28px; height: 28px; border: 3px solid #ebe6de; border-top-color: #9b5b44; border-radius: 50%;
+          margin: 0 auto 14px; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .sub { font-size: 12px; color: #a39b90; }
+  a { color: #9b5b44; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="spin"></div>
+  <div>受信箱へ移動しています…</div>
+</div>
+<script>
+// この入口は、ツールを起動するたびに変わるURLへ自動でつなぐためのもの。
+// 行き先は同じフォルダの url.json。ツールが起動時に書き換える。
+// GitHub Pagesの更新待ち（約1分）を避けるため、まずGitHubのAPIから直接読む。
+const REPO = "14ya-hub/support-gate";
+const FILE = "line/url.json";
+
+async function readTarget() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`, {
+      headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+    if (r.ok) return await r.json();
+  } catch (e) {}
+  const r = await fetch(`url.json?t=${Date.now()}`, { cache: "no-store" });
+  return await r.json();
+}
+
+function show(html) { document.getElementById("box").innerHTML = html; }
+
+(async () => {
+  let data;
+  try { data = await readTarget(); } catch (e) {
+    show("行き先を読み込めませんでした。<br>少し待ってから再読み込みしてください。"); return;
+  }
+  if (!data || !data.url || data.status === "stopped") {
+    show(`<b>いまは受信箱が閉じています</b><div class="sub" style="margin-top:8px">管理者のPCでツールが起動していないときは開けません。</div>`);
+    return;
+  }
+  // つながるかを先に確かめる（閉じていると Cloudflare のエラー画面になるため）
+  try {
+    await fetch(`${data.url}/login`, { mode: "no-cors", cache: "no-store" });
+    location.replace(data.url);
+  } catch (e) {
+    show(`<b>いまは受信箱が閉じています</b><div class="sub" style="margin-top:8px">管理者のPCでツールが起動していないときは開けません。<br>（最後に起動：${(data.updated_at || "").replace("T", " ").slice(0, 16)}）</div>
+      <div class="sub" style="margin-top:12px"><a href="${data.url}">それでも開いてみる</a></div>`);
+  }
+})();
+</script>
+</body>
+</html>
