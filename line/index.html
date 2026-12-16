@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#161615">
-<title>受信箱へ移動しています</title>
+<meta name="theme-color" content="#06c755">
+<title>占いLINE 受信箱</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
@@ -17,22 +17,27 @@
          font-family: "Hanken Grotesk", "Zen Kaku Gothic New", "Hiragino Sans", "Meiryo", sans-serif; background: var(--bg); color: var(--ink); }
   .box { background: var(--panel); border-radius: 18px; padding: 34px 28px 30px; width: min(380px, 100%); text-align: center; line-height: 1.8;
          box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 12px 40px rgba(0,0,0,.08); }
-  .logo { width: 40px; height: 40px; border-radius: 11px; background: #161615; position: relative; margin: 0 auto 18px; }
-  .logo::before { content: ""; position: absolute; left: 9px; top: 11px; width: 22px; height: 15px; border-radius: 4px; background: #fff; }
-  .logo::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: #ffe600; }
-  .spin { width: 26px; height: 26px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; margin: 6px auto 12px; animation: s .9s linear infinite; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: #06c755; position: relative; margin: 0 auto 16px; }
+  .logo::before { content: ""; position: absolute; left: 8px; top: 11px; width: 28px; height: 18px; border-radius: 9px; background: #fff; }
+  .logo::after { content: ""; position: absolute; left: 13px; top: 27px; border: 5px solid transparent; border-top-color: #fff; border-left-width: 3px; }
+  .spin { width: 26px; height: 26px; border: 3px solid var(--line); border-top-color: #06c755; border-radius: 50%; margin: 6px auto 12px; animation: s .9s linear infinite; }
   @keyframes s { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   b { font-size: 17px; }
   .sub { font-size: 13px; color: var(--sub); margin-top: 6px; }
-  a.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; margin-top: 16px; border-radius: 11px;
-          background: #ffe600; color: #161615; font-weight: 700; text-decoration: none; }
+  a.btn { display: flex; align-items: center; justify-content: center; height: 50px; padding: 0 20px; margin-top: 18px; border-radius: 12px;
+          background: #06c755; color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; }
+  a.btn:hover { background: #05a847; }
+  a.sub-btn { display: inline-block; margin-top: 12px; font-size: 12.5px; color: var(--sub); }
+  label.auto { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 13px; color: var(--sub); cursor: pointer; }
+  label.auto input { width: 17px; height: 17px; accent-color: #06c755; }
+  .tip { margin-top: 14px; font-size: 11.5px; color: var(--sub); background: light-dark(#f4f5f7, #22262a); border-radius: 10px; padding: 10px 12px; text-align: left; line-height: 1.7; }
 </style>
 </head>
 <body>
 <div class="box">
   <div class="logo"></div>
-  <div id="msg"><div class="spin"></div><b>受信箱へ移動しています</b><div class="sub">占いLINE 受信箱</div></div>
+  <div id="msg"><div class="spin"></div><b>占いLINE 受信箱</b><div class="sub">いま開けるか確かめています</div></div>
 </div>
 <script>
 // この入口は、ツールを起動するたびに変わるURLへ自動でつなぐためのもの。
@@ -66,8 +71,15 @@ async function readTarget() {
   // つながるかを先に確かめる（閉じていると Cloudflare のエラー画面になるため）
   try {
     await fetch(`${data.url}/login`, { mode: "no-cors", cache: "no-store" });
-    location.replace(data.url);
-  } catch (e) { show(closed(data)); }
+  } catch (e) { show(closed(data)); return; }
+  const auto = localStorage.getItem("gateAuto") === "1";
+  show(`<b>占いLINE 受信箱</b><div class="sub">いま開けます</div>
+    <a class="btn" id="go" href="${esc(data.url)}">受信箱を開く</a>
+    <label class="auto"><input type="checkbox" id="auto" ${auto ? "checked" : ""}>次から自動で開く</label>
+    <div class="tip">このページをブックマーク（ホーム画面に追加）しておけば、ツールを起動し直してURLが変わっても、いつもここから開けます。</div>`);
+  document.getElementById("auto").onchange = (e) => localStorage.setItem("gateAuto", e.target.checked ? "1" : "0");
+  // 自動で開く設定の人も、URLの末尾に #stay を付ければ止まる（ブックマークし直すとき用）
+  if (auto && location.hash !== "#stay") setTimeout(() => location.replace(data.url), 900);
 })();
 }
 </script>
