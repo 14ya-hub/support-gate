@@ -54,7 +54,8 @@ const closed = (data) => `<b>いまは受信箱が閉じています</b>
 
 async function readTarget() {
   try {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`, {
+    // 末尾の t= は、GitHub側に残っている古い行き先（最大1分ほど）を読まないため
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}?t=${Date.now()}`, {
       headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
     if (r.ok) return await r.json();
   } catch (e) {}
