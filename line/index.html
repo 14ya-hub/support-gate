@@ -68,9 +68,13 @@ async function readTarget() {
     show(`<b>行き先を読み込めませんでした</b><div class="sub">少し待ってから、もう一度開いてください。</div>`); return;
   }
   if (!data || !data.url || data.status === "stopped") { show(closed(data)); return; }
-  // つながるかを先に確かめる（閉じていると Cloudflare のエラー画面になるため）
+  // つながるかを先に確かめる（閉じていると Cloudflare のエラー画面になるため）。
+  // /ping はツールが生きているときだけ、この入口に向けた許可付きで返事をする。
   try {
-    await fetch(`${data.url}/login`, { mode: "no-cors", cache: "no-store" });
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(`${data.url}/ping`, { cache: "no-store", signal: ctrl.signal });
+    if (!r.ok) throw new Error("closed");
   } catch (e) { show(closed(data)); return; }
   // ふだんはすぐ受信箱へ移る。ブックマークし直すときは URL の末尾に #stay を付けて開けば止まる
   if (location.hash !== "#stay") { location.replace(data.url); return; }
