@@ -72,14 +72,11 @@ async function readTarget() {
   try {
     await fetch(`${data.url}/login`, { mode: "no-cors", cache: "no-store" });
   } catch (e) { show(closed(data)); return; }
-  const auto = localStorage.getItem("gateAuto") === "1";
-  show(`<b>占いLINE 受信箱</b><div class="sub">いま開けます</div>
-    <a class="btn" id="go" href="${esc(data.url)}">受信箱を開く</a>
-    <label class="auto"><input type="checkbox" id="auto" ${auto ? "checked" : ""}>次から自動で開く</label>
-    <div class="tip">このページをブックマーク（ホーム画面に追加）しておけば、ツールを起動し直してURLが変わっても、いつもここから開けます。</div>`);
-  document.getElementById("auto").onchange = (e) => localStorage.setItem("gateAuto", e.target.checked ? "1" : "0");
-  // 自動で開く設定の人も、URLの末尾に #stay を付ければ止まる（ブックマークし直すとき用）
-  if (auto && location.hash !== "#stay") setTimeout(() => location.replace(data.url), 900);
+  // ふだんはすぐ受信箱へ移る。ブックマークし直すときは URL の末尾に #stay を付けて開けば止まる
+  if (location.hash !== "#stay") { location.replace(data.url); return; }
+  show(`<b>占いLINE 受信箱</b><div class="sub">いま開けます（#stay で止めています）</div>
+    <a class="btn" href="${esc(data.url)}">受信箱を開く</a>
+    <div class="tip">このページをブックマークするときは、URLの末尾の #stay を消してから保存してください。</div>`);
 })();
 }
 </script>
